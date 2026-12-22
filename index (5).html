@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5efe6" />
+  <title>Mola Takip Paneli — Canlı (31 Kişi)</title>
+  <style>
+    :root {
+      --bg: #f5efe6;
+      --surface: #fffdf9;
+      --surface-2: #ede5d8;
+      --ink: #2c2623;
+      --muted: #6e645d;
+      --border: #dfd6ca;
+      --accent: #9d6b53;
+      --accent-ink: #ffffff;
+      --sage: #6f8574;
+      --wait-bg: #fdf3dc;
+      --wait-ink: #8a5a00;
+      --wait-border: #edd398;
+      --break-bg: #e3f1eb;
+      --break-ink: #1f6349;
+      --break-border: #a8d2c1;
+      --idle-bg: #f2efe9;
+      --idle-ink: #4b433d;
+      --danger: #b43b3b;
+      --radius: 18px;
+      --shadow: 0 4px 18px rgba(44, 38, 35, 0.05);
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(157, 107, 83, 0.08), transparent 42%),
+        radial-gradient(circle at bottom right, rgba(111, 133, 116, 0.09), transparent 45%),
+        var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      overflow-x: clip;
+      min-height: 100dvh;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      width: 100%;
+      background: rgba(255, 253, 249, 0.98);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+    }
+    .header-inner {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    @media (min-width: 860px) {
+      .header-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+    .brand { min-width: 0; }
+    .brand h1 { margin: 0; font-size: clamp(1.05rem, 4.2vw, 1.3rem); font-weight: 700; letter-spacing: -0.01em; }
+    .brand p { margin: 2px 0 0; font-size: 0.78rem; color: var(--muted); }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      width: 100%;
+    }
+    @media (min-width: 860px) {
+      .controls { width: auto; flex-wrap: nowrap; }
+    }
+    button, select, input {
+      font: inherit;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      background: var(--surface);
+      color: var(--ink);
+      min-height: 40px;
+      font-size: 0.88rem;
+      max-width: 100%;
+    }
+    input:focus, select:focus, button:focus-visible {
+      outline: 2px solid rgba(157, 107, 83, 0.45);
+      outline-offset: 1px;
+    }
+    button { cursor: pointer; font-weight: 600; white-space: nowrap; transition: transform 0.06s ease; }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    button.approve { background: #246b50; color: #fff; border-color: #246b50; min-height: 40px; flex: 1; }
+    button.reject { background: #fff; color: var(--danger); border-color: #e4b6b6; min-height: 40px; flex: 1; }
+    button.finish { background: #4d3f7a; color: #fff; border-color: #4d3f7a; min-height: 40px; }
+    button.return-self { background: var(--sage); color: #fff; border-color: var(--sage); min-height: 40px; flex: 1; }
+    button.ghost { background: var(--surface); padding: 7px 10px; font-size: 0.82rem; min-height: 36px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: var(--surface-2);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .badge.active { background: #246b50; color: #fff; }
+    .sync-pill { font-size: 0.75rem; color: var(--muted); white-space: nowrap; margin-right: auto; }
+    @media (min-width: 860px) {
+      .sync-pill { margin-right: 4px; }
+    }
+    main {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px;
+      display: grid;
+      gap: 14px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+    @media (min-width: 760px) {
+      .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .stat .label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .stat .value { font-size: clamp(1.3rem, 5vw, 1.75rem); font-weight: 700; margin-top: 3px; }
+    .request-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow);
+      width: 100%;
+    }
+    @media (min-width: 860px) {
+      .request-bar { flex-direction: row; align-items: center; justify-content: space-between; }
+    }
+    .request-bar .left {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      width: 100%;
+    }
+    @media (min-width: 860px) {
+      .request-bar .left {
+        grid-template-columns: auto minmax(200px, 1.2fr) minmax(170px, 1fr) auto;
+        align-items: center;
+        flex: 1;
+      }
+    }
+    .mobile-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      background: var(--surface-2);
+      padding: 5px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      width: 100%;
+    }
+    @media (min-width: 981px) {
+      .mobile-tabs { display: none; }
+    }
+    .mobile-tabs button {
+      min-height: 42px;
+      border: none;
+      background: transparent;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding: 6px 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .mobile-tabs button.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow);
+    }
+    .board {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+      width: 100%;
+    }
+    @media (min-width: 981px) {
+      .board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 980px) {
+      .col[data-hidden="true"] { display: none; }
+    }
+    .col {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .col-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+    .col-head.wait { background: var(--wait-bg); color: var(--wait-ink); }
+    .col-head.break { background: var(--break-bg); color: var(--break-ink); }
+    .col-head.idle { background: var(--idle-bg); color: var(--idle-ink); }
+    .count {
+      font-size: 0.78rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.85);
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+    .col-body { padding: 12px; display: grid; gap: 10px; min-width: 0; }
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 13px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .card.wait { border-left: 4px solid #d49b27; }
+    .card.break { border-left: 4px solid #246b50; }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+    .name { font-weight: 600; font-size: 0.94rem; overflow-wrap: anywhere; }
+    .queue-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--wait-bg);
+      color: var(--wait-ink);
+      border: 1px solid var(--wait-border);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .meta { font-size: 0.78rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .idle-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+    @media (min-width: 600px) {
+      .idle-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 981px) {
+      .idle-grid { grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); }
+    }
+    .idle-chip {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.88rem;
+      min-width: 0;
+    }
+    .idle-chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .idle-chip button { padding: 6px 10px; font-size: 0.78rem; min-height: 34px; flex-shrink: 0; }
+    .log-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      width: 100%;
+      min-width: 0;
+    }
+    .log-panel h2 { margin: 0 0 10px; font-size: 1rem; }
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { color: var(--muted); font-weight: 600; }
+    .empty { text-align: center; color: var(--muted); font-size: 0.86rem; padding: 18px 8px; overflow-wrap: anywhere; }
+    .toast {
+      position: fixed;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translate(-50%, 14px);
+      background: var(--ink);
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      opacity: 0;
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 60;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .hint { font-size: 0.76rem; color: var(--muted); }
+    .err-banner {
+      background: #fdecec;
+      color: #8c1d1d;
+      border: 1px solid #f0bcbc;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.86rem;
+      display: none;
+      overflow-wrap: anywhere;
+    }
+    footer.site-footer {
+      width: 100%;
+      max-width: 1280px;
+      margin: 8px auto 28px;
+      padding: 18px 14px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+      border-top: 1px solid var(--border);
+    }
+    .signature {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      box-shadow: var(--shadow);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>Mola Takip Paneli (Canlı)</h1>
+        <p>31 kişilik ekip · Google E-Tablolar senkronlu · Yönetici PIN onaylı</p>
+      </div>
+      <div class="controls">
+        <span id="syncStatus" class="sync-pill">Bağlanıyor...</span>
+        <button id="refreshBtn" class="ghost" type="button">Yenile</button>
+        <span id="adminStatus" class="badge">Çalışan</span>
+        <button id="adminToggleBtn" class="ghost" type="button">Yönetici Girişi</button>
+        <button id="exportCsvBtn" class="ghost" type="button">CSV</button>
+        <button id="resetDayBtn" class="ghost" type="button" style="display:none;">Sıfırla</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="errBanner" class="err-banner"></div>
+
+    <section class="stats" id="stats">
+      <div class="stat"><div class="label">Onay Bekleyen</div><div class="value" id="statWait">0</div></div>
+      <div class="stat"><div class="label">Molada</div><div class="value" id="statBreak">0</div></div>
+      <div class="stat"><div class="label">Boşta / Müsait</div><div class="value" id="statIdle">31 / 31</div></div>
+      <div class="stat"><div class="label">Tamamlanan</div><div class="value" id="statDone">0</div></div>
+    </section>
+
+    <section class="request-bar">
+      <div class="left">
+        <label for="staffSelect" style="font-weight:600;font-size:0.9rem;">Mola Talebi</label>
+        <select id="staffSelect"></select>
+        <input id="noteInput" type="text" placeholder="Not (opsiyonel, örn. 15 dk)" />
+        <button id="requestBtn" class="primary" type="button">Mola İste</button>
+      </div>
+      <div class="hint">Canlı yenileme: 15 sn (arka planda durur)</div>
+    </section>
+
+    <nav class="mobile-tabs" aria-label="Sütun seçimi">
+      <button type="button" class="tab-btn active" data-col="waitCol">Bekleyen (<span id="mWait">0</span>)</button>
+      <button type="button" class="tab-btn" data-col="breakCol">Molada (<span id="mBreak">0</span>)</button>
+      <button type="button" class="tab-btn" data-col="idleCol">Müsait (<span id="mIdle">31</span>)</button>
+    </nav>
+
+    <section class="board">
+      <div class="col" id="waitCol">
+        <div class="col-head wait">
+          <span>Onay Bekleyenler (Sıralı)</span>
+          <span class="count" id="waitCount">0</span>
+        </div>
+        <div class="col-body" id="waitList"></div>
+      </div>
+
+      <div class="col" id="breakCol" data-hidden="true">
+        <div class="col-head break">
+          <span>Molada</span>
+          <span class="count" id="breakCount">0</span>
+        </div>
+        <div class="col-body" id="breakList"></div>
+      </div>
+
+      <div class="col" id="idleCol" data-hidden="true">
+        <div class="col-head idle">
+          <span>Boşta / Müsait</span>
+          <span class="count" id="idleCount">0</span>
+        </div>
+        <div class="col-body">
+          <input id="searchInput" type="text" placeholder="İsim ara..." />
+          <div class="idle-grid" id="idleList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="log-panel">
+      <h2>Bugünkü Mola Kayıtları</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Personel</th>
+              <th>İstek</th>
+              <th>Onay / Çıkış</th>
+              <th>Dönüş</th>
+              <th>Süre</th>
+              <th>Durum</th>
+            </tr>
+          </thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span class="signature">Ramazan Çiçek</span>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbxUyd6Kwe9sVZdGn4iHLlQ46tlDoKNs8jsLeAO-CJlFsJI4ua7uoNz_lF6_r9m7ffYoiw/exec";
+    const STAFF = ["Nurgül Karakeçili", "Vildan Durna", "Nurcan Özaydın", "Muhyettin Kadir Portakal", "Şükran Bülbül", "Fatma Zehra Kaytan", "Sinem Nur Kaplan", "Elif Yıldırım", "İrem Sultan Leventoğlu", "Hale Nur Olcay", "Ahmet Furkan Polat", "Elif Ezgi Pakır", "İsmet Özer", "İbrahim Halil Arslan", "Mehmet Fatih Sunar", "Busenur Makas", "Meral Kaymaz", "Süheyla Bal", "Beyza Nur İzgördü", "Emine Aluz", "Emine Kılıç", "Fatma Dağ", "Merve Cızlak", "Berfin Yeşilyaprak", "Rojin Şimşek", "Fidan Ela Baydar", "Ayşe Aban", "Hilal Uğurli", "Pınar Kethüda", "Eren Can Hışman", "Sultan Arslan"];
+    const POLL_MS = 15000;
+
+    let adminPin = "";
+    let isBusy = false;
+    let isFetching = false;
+    let activeMobileCol = "waitCol";
+    let lastStateSig = "";
+    let lastAdminSig = "";
+    let lastQuerySig = "";
+    let pollTimer = null;
+
+    let state = {
+      day: new Date().toISOString().slice(0, 10),
+      queueCounter: 1,
+      people: STAFF.map((name, id) => ({
+        id, name, status: "idle", queueOrder: null,
+        requestedAt: null, approvedAt: null, note: "",
+        todayCount: 0, todayMinutes: 0
+      })),
+      logs: []
+    };
+
+    function setError(msg) {
+      const el = document.getElementById("errBanner");
+      if (!msg) {
+        if (el.style.display !== "none") {
+          el.style.display = "none";
+          el.textContent = "";
+        }
+      } else {
+        el.style.display = "block";
+        el.textContent = msg;
+      }
+    }
+
+    function fmtTime(ts) {
+      if (!ts) return "—";
+      return new Date(ts).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function htmlEscape(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    async function parseJsonResponse(res) {
+      const raw = await res.text();
+      try {
+        return JSON.parse(raw);
+      } catch {
+        throw new Error("Sunucu JSON yerine yanıt döndürdü (Apps Script dağıtımında 'Herkes' ve 'Yeni sürüm' kontrol edin).");
+      }
+    }
+
+    function setBusyState(busy) {
+      isBusy = busy;
+      document.getElementById("requestBtn").disabled = busy;
+      document.getElementById("refreshBtn").disabled = busy;
+      document.querySelectorAll("button[data-action]").forEach(b => { b.disabled = busy; });
+    }
+
+    async function fetchState(silent = false) {
+      if (isFetching) return;
+      isFetching = true;
+      try {
+        const res = await fetch(API_URL + "?t=" + Date.now(), { method: "GET", cache: "no-store" });
+        const data = await parseJsonResponse(res);
+        if (!data.ok || !data.state) throw new Error(data.error || "Sunucu yanıtı geçersiz.");
+        state = data.state;
+        setError("");
+        document.getElementById("syncStatus").textContent = "Canlı · " + fmtTime(Date.now());
+        render(false);
+      } catch (err) {
+        document.getElementById("syncStatus").textContent = "Bağlantı hatası";
+        if (!silent) {
+          setError(err.message || "Google E-Tablolar bağlantısı kurulamadı.");
+        }
+      } finally {
+        isFetching = false;
+      }
+    }
+
+    async function postAction(payload) {
+      if (isBusy) return;
+      setBusyState(true);
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const data = await parseJsonResponse(res);
+        if (!data.ok) {
+          showToast(data.error || "İşlem başarısız.");
+          setError(data.error || "");
+          if (payload.pin && String(data.error || "").toLowerCase().includes("pin")) {
+            adminPin = "";
+          }
+          return;
+        }
+        state = data.state;
+        setError("");
+        document.getElementById("syncStatus").textContent = "Güncellendi · " + fmtTime(Date.now());
+        render(true);
+      } catch (err) {
+        const msg = err.message || "Sunucuya bağlanılamadı.";
+        showToast(msg);
+        setError(msg);
+      } finally {
+        setBusyState(false);
+      }
+    }
+
+    async function requestBreak(personId, customNote) {
+      await postAction({ action: "request", personId, note: (customNote || "").trim() });
+    }
+    async function approveBreak(personId) {
+      if (!adminPin) return showToast("Önce yönetici PIN girişi yapın.");
+      await postAction({ action: "approve", personId, pin: adminPin });
+    }
+    async function rejectBreak(personId) {
+      if (!adminPin) return showToast("Önce yönetici PIN girişi yapın.");
+      await postAction({ action: "reject", personId, pin: adminPin });
+    }
+    async function finishBreak(personId) {
+      if (!adminPin) return showToast("Önce yönetici PIN girişi yapın.");
+      await postAction({ action: "finish", personId, pin: adminPin });
+    }
+    async function returnFromBreak(personId) {
+      await postAction({ action: "return", personId });
+    }
+
+    function applyMobileTabs() {
+      const isMobile = window.innerWidth <= 980;
+      ["waitCol", "breakCol", "idleCol"].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.dataset.hidden = isMobile && id !== activeMobileCol ? "true" : "false";
+      });
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.col === activeMobileCol);
+      });
+    }
+
+    function render(force = false) {
+      const people = Array.isArray(state.people) ? state.people : [];
+      const logs = Array.isArray(state.logs) ? state.logs : [];
+      const isAdmin = Boolean(adminPin);
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+
+      const stateSig = JSON.stringify({ p: people, l: logs });
+      const adminSig = String(isAdmin);
+      if (!force && stateSig === lastStateSig && adminSig === lastAdminSig && q === lastQuerySig) {
+        return;
+      }
+
+      const dataChanged = force || stateSig !== lastStateSig;
+      const adminChanged = adminSig !== lastAdminSig;
+      lastStateSig = stateSig;
+      lastAdminSig = adminSig;
+      lastQuerySig = q;
+
+      const waiting = people
+        .filter(p => p.status === "waiting")
+        .sort((a, b) => (a.queueOrder ?? 9999) - (b.queueOrder ?? 9999));
+      const onBreak = people
+        .filter(p => p.status === "on_break")
+        .sort((a, b) => (a.approvedAt ?? 0) - (b.approvedAt ?? 0));
+      const idle = people.filter(p => p.status === "idle" && (!q || p.name.toLowerCase().includes(q)));
+      const totalIdle = people.filter(p => p.status === "idle").length;
+      const completedCount = logs.filter(l => l.status === "Tamamlandı").length;
+
+      if (adminChanged) {
+        const badge = document.getElementById("adminStatus");
+        const toggleBtn = document.getElementById("adminToggleBtn");
+        const resetBtn = document.getElementById("resetDayBtn");
+        if (isAdmin) {
+          badge.textContent = "Yönetici";
+          badge.classList.add("active");
+          toggleBtn.textContent = "Çıkış";
+          resetBtn.style.display = "inline-block";
+        } else {
+          badge.textContent = "Çalışan";
+          badge.classList.remove("active");
+          toggleBtn.textContent = "Yönetici Girişi";
+          resetBtn.style.display = "none";
+        }
+      }
+
+      if (dataChanged) {
+        document.getElementById("statWait").textContent = waiting.length;
+        document.getElementById("statBreak").textContent = onBreak.length;
+        document.getElementById("statIdle").textContent = `${totalIdle} / ${people.length || 31}`;
+        document.getElementById("statDone").textContent = completedCount;
+
+        document.getElementById("mWait").textContent = waiting.length;
+        document.getElementById("mBreak").textContent = onBreak.length;
+        document.getElementById("mIdle").textContent = totalIdle;
+
+        const select = document.getElementById("staffSelect");
+        const prevVal = select.value;
+        select.innerHTML = people.map(p => {
+          const tag = p.status === "waiting" ? " (Sırada)" : p.status === "on_break" ? " (Molada)" : "";
+          return `<option value="${p.id}">${htmlEscape(p.name)}${tag}</option>`;
+        }).join("");
+        if (prevVal) select.value = prevVal;
+
+        const logBody = document.getElementById("logBody");
+        logBody.innerHTML = logs.length ? logs.slice(0, 60).map(l => `
+          <tr>
+            <td>${htmlEscape(l.name)}</td>
+            <td>${fmtTime(l.requestedAt)}</td>
+            <td>${fmtTime(l.approvedAt)}</td>
+            <td>${fmtTime(l.returnedAt)}</td>
+            <td>${l.durationMins != null ? l.durationMins + " dk" : "—"}</td>
+            <td>${htmlEscape(l.status)}</td>
+          </tr>
+        `).join("") : `<tr><td colspan="6" class="empty">Henüz kayıt yok.</td></tr>`;
+      }
+
+      if (dataChanged || adminChanged) {
+        document.getElementById("waitCount").textContent = waiting.length;
+        document.getElementById("waitList").innerHTML = waiting.length ? waiting.map((p, idx) => `
+          <div class="card wait">
+            <div class="card-top">
+              <span class="name">${htmlEscape(p.name)}</span>
+              <span class="queue-pill">Sıra #${idx + 1}</span>
+            </div>
+            <div class="meta">
+              <span>İstek: ${fmtTime(p.requestedAt)}</span>
+              ${p.note ? `<span>Not: ${htmlEscape(p.note)}</span>` : ""}
+            </div>
+            ${isAdmin ? `
+              <div class="actions">
+                <button class="approve" type="button" data-action="approve" data-id="${p.id}">Onayla</button>
+                <button class="reject" type="button" data-action="reject" data-id="${p.id}">Reddet</button>
+              </div>
+            ` : `<div class="hint">Yönetici onayı bekleniyor</div>`}
+          </div>
+        `).join("") : `<div class="empty">Onay bekleyen mola talebi yok.</div>`;
+
+        document.getElementById("breakCount").textContent = onBreak.length;
+        document.getElementById("breakList").innerHTML = onBreak.length ? onBreak.map(p => `
+          <div class="card break">
+            <div class="card-top">
+              <span class="name">${htmlEscape(p.name)}</span>
+              <span class="queue-pill" style="background:var(--break-bg);color:var(--break-ink);border-color:var(--break-border);">Molada</span>
+            </div>
+            <div class="meta">
+              <span>Çıkış: ${fmtTime(p.approvedAt)}</span>
+              <span>Bugün: ${p.todayCount} mola (${p.todayMinutes} dk)</span>
+            </div>
+            <div class="actions">
+              <button class="return-self" type="button" data-action="return" data-id="${p.id}">Moladan Döndüm</button>
+              ${isAdmin ? `<button class="finish" type="button" data-action="finish" data-id="${p.id}">Mola Bitir</button>` : ""}
+            </div>
+          </div>
+        `).join("") : `<div class="empty">Şu anda molada kimse yok.</div>`;
+      }
+
+      document.getElementById("idleCount").textContent = totalIdle;
+      document.getElementById("idleList").innerHTML = idle.length ? idle.map(p => `
+        <div class="idle-chip">
+          <span title="${htmlEscape(p.name)}">${htmlEscape(p.name)}</span>
+          <button type="button" data-action="request" data-id="${p.id}">İste</button>
+        </div>
+      `).join("") : `<div class="empty">Eşleşen kişi bulunamadı.</div>`;
+
+      applyMobileTabs();
+    }
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn || isBusy) return;
+      const action = btn.dataset.action;
+      const id = Number(btn.dataset.id);
+      if (action === "approve") approveBreak(id);
+      else if (action === "reject") rejectBreak(id);
+      else if (action === "finish") finishBreak(id);
+      else if (action === "return") returnFromBreak(id);
+      else if (action === "request") requestBreak(id, "");
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeMobileCol = btn.dataset.col;
+        applyMobileTabs();
+      });
+    });
+    window.addEventListener("resize", applyMobileTabs);
+
+    document.getElementById("requestBtn").addEventListener("click", () => {
+      const id = Number(document.getElementById("staffSelect").value);
+      const note = document.getElementById("noteInput").value;
+      requestBreak(id, note);
+      document.getElementById("noteInput").value = "";
+    });
+
+    document.getElementById("searchInput").addEventListener("input", () => render(false));
+    document.getElementById("refreshBtn").addEventListener("click", () => fetchState(false));
+
+    document.getElementById("adminToggleBtn").addEventListener("click", () => {
+      if (adminPin) {
+        adminPin = "";
+        render(false);
+        showToast("Çalışan görünümüne geçildi.");
+        return;
+      }
+      const pin = prompt("Yönetici PIN kodunu girin:");
+      if (pin && pin.trim()) {
+        adminPin = pin.trim();
+        render(false);
+        showToast("Yönetici PIN kaydedildi. Onay butonları aktif.");
+      }
+    });
+
+    document.getElementById("resetDayBtn").addEventListener("click", async () => {
+      if (!adminPin) return;
+      if (!confirm("Bugünkü mola sıraları ve kayıtlar sıfırlansın mı?")) return;
+      await postAction({ action: "reset", pin: adminPin });
+      showToast("Günlük kayıtlar sıfırlandı.");
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const headers = ["Personel", "Istek", "Onay_Cikis", "Donus", "Sure_Dk", "Durum"];
+      const rows = (state.logs || []).map(l => [
+        l.name, fmtTime(l.requestedAt), fmtTime(l.approvedAt), fmtTime(l.returnedAt), l.durationMins ?? "", l.status
+      ]);
+      const csv = [headers, ...rows]
+        .map(r => r.map(v => `"${String(v).replaceAll('"', '""')}"`).join(","))
+        .join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `mola_takip_${state.day || "bugun"}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    function startPolling() {
+      stopPolling();
+      pollTimer = setInterval(() => {
+        if (!document.hidden && !isBusy && !isFetching) fetchState(true);
+      }, POLL_MS);
+    }
+    function stopPolling() {
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        fetchState(true);
+        startPolling();
+      } else {
+        stopPolling();
+      }
+    });
+
+    render(true);
+    fetchState(false);
+    startPolling();
+  </script>
+</body>
+</html>
